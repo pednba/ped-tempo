@@ -1,0 +1,32 @@
+{
+  "notebook_ips": ["127.0.0.1"],
+  "ocioso_s": 120,
+  "alerta_pct": 80,
+  "cambio": {"EUR": 6.0},
+  "piso_hora": 80,
+  "estimativa": {"intervalo_min": 15, "folga_min": 5},
+  "aviso_webhook": "http://127.0.0.1:PORTA/webhook/ENVIAR",
+  "contas_humanas": ["sua-conta-no-github"],
+  "claude": {"pastas_robo": ["-home-usuario-wt-*", "-tmp-*"]},
+  "reuniao": [{"dominio": "meet.google.com"}, {"app": "zoom.exe"}, {"app": "slack.exe", "titulo": "*huddle*"}],
+  "privado": [{"perfil": "pessoal", "dominio": "mail.google.com"}, {"titulo": "*banco*"}],
+  "projetos": [
+    {"id": "cliente-a", "nome": "Cliente A", "cor": "#2563eb", "teto_h_semana": 20, "inicio": "2026-01-01", "contrato_desde": "2026-02-01",
+     "repos": ["DONO/repo-a"],
+     "faturamento": [{"de": "2026-02-01", "ate": "2026-02-28", "valor": 4000, "nota": "inclui permuta"},
+                     {"de": "2026-03-01", "ate": "2026-04-30", "valor": 1000, "moeda": "EUR", "previsto": true}],
+     "regras": [{"grupo": "*cliente-a*"}, {"perfil": "*cliente-a*"}, {"titulo": "*@dominio-do-cliente*"},
+                {"pasta_sessao": "-home-usuario-repo-a*"}, {"repo": "DONO/repo-a"},
+                {"fonte": "agenda", "agenda": "cliente-a"}, {"fonte": "agenda", "convidados": "*@dominio-do-cliente"}]},
+    {"id": "projeto-b", "nome": "Projeto B", "cor": "#16a34a", "inicio": "2026-01-01", "repos": [],
+     "regras": [{"perfil": "*projeto-b*"}, {"titulo": "*projeto-b*"}]}
+  ],
+  "tipos": [
+    {"tipo": "Reuniões", "regras": [{"fonte": "agenda"}, {"dominio": "meet.google.com"}]},
+    {"tipo": "Resolução de problemas", "regras": [{"etiquetas": "*bug*"}, {"titulo": "*erro*"}]},
+    {"tipo": "Investigação", "regras": [{"dominio": "claude.ai"}, {"dominio": "docs.*"}]}
+  ],
+  "tipo_padrao": "Desenvolvimento",
+  "atas": {"ponte": "http://127.0.0.1:5680/webhook", "duracao_min": 60,
+           "pastas": [{"id": "ID-DA-PASTA-NO-DRIVE", "rotulo": "Projeto A"}]}
+}

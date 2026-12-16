@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Tempo",
+  "version": "0.2.0",
+  "description": "Diz ao agente do Tempo qual perfil do Chrome está em foco e em que site. Só domínio e começo do caminho.",
+  "permissions": ["tabs", "windows", "storage", "alarms", "history", "tabGroups"],
+  "host_permissions": ["http://127.0.0.1:47600/*"],
+  "background": { "service_worker": "fundo.js" },
+  "options_page": "opcoes.html",
+  "action": { "default_title": "Tempo", "default_popup": "opcoes.html" }
+}
