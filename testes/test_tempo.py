@@ -101,11 +101,26 @@ class Juncao(unittest.TestCase):
         self.assertEqual(r[minuto("2026-11-23 10:00")][:3], ("a", "Reuniões", "agenda"))
         self.assertEqual(len(r), 30)  # fim exclusivo
 
-    def test_medido_apaga_estimativa_mesmo_ocioso(self):
+    def test_parado_perto_de_uso_apaga_estimativa(self):
         m = minuto("2026-11-23 10:00")
-        r = self.juntar([janela("2026-11-23 10:00", ativo_s=0)], [rastro("github", "2026-11-23 10:00", repo="dono/a")])
+        r = self.juntar([janela("2026-11-23 09:55", ativo_s=30), janela("2026-11-23 10:00", ativo_s=0)],
+                        [rastro("github", "2026-11-23 10:00", repo="dono/a")])
         self.assertNotIn(m, r)
         self.assertEqual(r[m + 1][2], "estimado")
+
+    def test_parado_longe_de_uso_nao_apaga_estimativa(self):
+        # Notebook ligado e parado, trabalho numa sessão do Claude em outro aparelho.
+        m = minuto("2026-11-23 10:00")
+        r = self.juntar([janela("2026-11-23 09:49", ativo_s=30), janela("2026-11-23 10:00", ativo_s=0)],
+                        [rastro("claude", "2026-11-23 10:00", pasta="/home/x/b/site")])
+        self.assertEqual(r[m][:3], ("b", "Desenvolvimento", "estimado"))
+
+    def test_limite_de_parado_vem_da_config(self):
+        m = minuto("2026-11-23 10:00")
+        cfg = {**CFG, "estimativa": {**(CFG.get("estimativa") or {}), "presente_min": 30}}
+        r = tempo.juntar(cfg, [janela("2026-11-23 09:49", ativo_s=30), janela("2026-11-23 10:00", ativo_s=0)],
+                         [rastro("github", "2026-11-23 10:00", repo="dono/a")], [])["min"]
+        self.assertNotIn(m, r)
 
     def test_claude_da_projeto_ao_terminal(self):
         r = self.juntar([janela("2026-11-23 10:02", app="WindowsTerminal.exe")],

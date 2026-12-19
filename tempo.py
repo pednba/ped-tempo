@@ -4,7 +4,9 @@
 Cada minuto vem de uma de três origens, nesta ordem de prioridade:
 
   agenda   — reunião aceita na agenda, casada com um projeto. Vale pela duração do evento.
-  medido   — o agente do notebook viu a janela em foco e houve teclado ou mouse.
+  medido   — o agente do notebook viu a janela em foco e houve teclado ou mouse. Minuto parado
+             no notebook apaga a estimativa só se houve uso dele a até `presente_min`; parado
+             há mais tempo, você pode estar trabalhando em outro aparelho, e a estimativa fica.
   estimado — bloco reconstruído de rastros: commit, mensagem numa sessão do Claude, visita no
              Chrome. Rastros com até `intervalo_min` entre si viram um bloco contínuo.
 
@@ -212,6 +214,7 @@ def juntar(cfg: dict, minutos: list[dict], rastros: list[dict], extras: list[tup
     reuniao = cfg.get("reuniao") or []
     est = cfg.get("estimativa") or {}
     intervalo, folga = int(est.get("intervalo_min", 15)), int(est.get("folga_min", 5))
+    presente = int(est.get("presente_min", 10))
 
     saida: dict[int, tuple[str | None, str, str, float]] = {}
     robos: dict[str, dict[str, float]] = {}
@@ -248,7 +251,15 @@ def juntar(cfg: dict, minutos: list[dict], rastros: list[dict], extras: list[tup
     for m, (pid, tipo) in estimados.items():
         saida[m] = (pid, tipo, "estimado", 1.0)
 
-    # 3) medido: minuto observado pelo notebook apaga a estimativa, mesmo ocioso
+    # 3) medido: minuto com uso do notebook apaga a estimativa. Minuto parado só apaga se houve uso
+    #    a até `presente` minutos: parado há mais tempo, o notebook não diz se você parou, e a
+    #    estimativa (de uma sessão do Claude em outro aparelho, por exemplo) fica.
+    usados = sorted(x["minuto"] for x in minutos if (x.get("ativo_s") or 0) > 0)
+
+    def perto_de_uso(m: int) -> bool:
+        i = bisect.bisect_left(usados, m - presente)
+        return i < len(usados) and usados[i] <= m + presente
+
     sem_proj: dict[tuple, dict] = {}
     corte_sem = (max((x["minuto"] for x in minutos), default=0)) - DIAS_SEM_PROJETO * 1440
     for x in minutos:
@@ -256,9 +267,11 @@ def juntar(cfg: dict, minutos: list[dict], rastros: list[dict], extras: list[tup
         reg = {"fonte": "notebook", **{k: x.get(k) for k in ("app", "perfil", "grupo", "dominio", "caminho", "titulo")}}
         em_reuniao = any(casa(r, reg) for r in reuniao)
         fracao = 1.0 if em_reuniao else min(max(x.get("ativo_s") or 0, 0), 60) / 60
-        saida.pop(m, None)
         if fracao <= 0:
+            if perto_de_uso(m):
+                saida.pop(m, None)
             continue
+        saida.pop(m, None)
         pid = projeto_de(reg, projetos, extras)
         if pid is None and m in do_claude:
             pid = do_claude[m][0]
