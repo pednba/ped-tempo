@@ -4,7 +4,7 @@
   "alerta_pct": 80,
   "cambio": {"EUR": 6.0},
   "piso_hora": 80,
-  "estimativa": {"intervalo_min": 15, "folga_min": 5},
+  "estimativa": {"intervalo_min": 15, "folga_min": 5, "presente_min": 10},
   "aviso_webhook": "http://127.0.0.1:PORTA/webhook/ENVIAR",
   "contas_humanas": ["sua-conta-no-github"],
   "claude": {"pastas_robo": ["-home-usuario-wt-*", "-tmp-*"]},
